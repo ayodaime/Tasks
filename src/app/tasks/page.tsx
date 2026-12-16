@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import { useSession } from "next-auth/react";
 import Avatar from "@/components/Avatar";
@@ -24,12 +25,16 @@ const fetcher = (url: string) => fetch(url).then((r) => r.json());
 export default function TasksPage() {
   const { data: session } = useSession();
   const isAdmin = session?.user.role === "ADMIN";
+  const searchParams = useSearchParams();
   const [view, setView] = useState<"board" | "list">("board");
   const [status, setStatus] = useState("");
   const [priority, setPriority] = useState("");
   const [assigneeId, setAssigneeId] = useState("");
   const [managerId, setManagerId] = useState("");
   const [group, setGroup] = useState("");
+  // Prefilled from ?search=... (the sidebar's "See all results" hands off
+  // here), but otherwise an ordinary filter someone can type into directly.
+  const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
 
   const query = useMemo(() => {
     const params = new URLSearchParams();
@@ -38,8 +43,9 @@ export default function TasksPage() {
     if (assigneeId) params.set("assigneeId", assigneeId);
     if (managerId) params.set("managerId", managerId);
     if (group) params.set("group", group);
+    if (search) params.set("search", search);
     return params.toString();
-  }, [status, priority, assigneeId, managerId, group]);
+  }, [status, priority, assigneeId, managerId, group, search]);
 
   const { data: tasks, isLoading, mutate } = useSWR<TaskSummary[]>(`/api/tasks?${query}`, fetcher);
   const { data: users } = useSWR<UserSummary[]>("/api/users", fetcher);
@@ -92,6 +98,13 @@ export default function TasksPage() {
           </button>
         </div>
 
+        <input
+          type="text"
+          className="input w-auto"
+          placeholder="Search title/description…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
         {isAdmin && (
           <select className="input w-auto" value={group} onChange={(e) => setGroup(e.target.value)}>
             <option value="">All teams</option>
@@ -139,7 +152,7 @@ export default function TasksPage() {
               </option>
             ))}
         </select>
-        {(status || priority || assigneeId || managerId || group) && (
+        {(status || priority || assigneeId || managerId || group || search) && (
           <button
             className="btn-secondary"
             onClick={() => {
@@ -148,6 +161,7 @@ export default function TasksPage() {
               setAssigneeId("");
               setManagerId("");
               setGroup("");
+              setSearch("");
             }}
           >
             Clear filters

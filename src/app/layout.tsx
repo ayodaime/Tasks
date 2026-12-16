@@ -22,9 +22,17 @@ export const viewport = {
 // time requires a valid NEXTAUTH_URL to be set before the app ever runs.
 export const dynamic = "force-dynamic";
 
+// Runs before hydration so the page never flashes the wrong theme: reads
+// the stored preference (or the OS one, if "system"/unset) and sets the
+// class synchronously, before any content paints.
+const themeInitScript = `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||((!t||t==='system')&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="font-sans">
         <Providers>
           <div className="flex min-h-screen flex-col md:flex-row">

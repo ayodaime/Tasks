@@ -8,6 +8,8 @@ import { useSession } from "next-auth/react";
 import Avatar from "@/components/Avatar";
 import SignOutButton from "@/components/SignOutButton";
 import NotificationBell from "@/components/NotificationBell";
+import GlobalSearch from "@/components/GlobalSearch";
+import ThemeToggle from "@/components/ThemeToggle";
 import { registerServiceWorker } from "@/lib/pushClient";
 import {
   DEPARTMENT_LABELS,
@@ -57,6 +59,13 @@ function NavIcon({ href, className }: { href: string; className?: string }) {
       </svg>
     );
   }
+  if (href === "/trends") {
+    return (
+      <svg {...props}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 20V10M11 20V4M18 20v-7" />
+      </svg>
+    );
+  }
   return (
     <svg {...props}>
       <circle cx="9" cy="8" r="3" />
@@ -77,6 +86,9 @@ export default function Sidebar() {
   if (!session) return null;
 
   const links = [...BASE_LINKS, { href: "/tasks/new", label: "New Task" }];
+  if (["MANAGER", "SUPERVISOR", "ADMIN"].includes(session.user.role)) {
+    links.push({ href: "/trends", label: "Trends" });
+  }
   if (session.user.role === "ADMIN") {
     links.push({ href: "/admin/users", label: "Manage Staff" });
   }
@@ -93,6 +105,10 @@ export default function Sidebar() {
           </div>
         </div>
         <p className="mt-1.5 text-xs font-medium text-slate-400">Task Tracker</p>
+      </div>
+
+      <div className="px-3 pb-3">
+        <GlobalSearch onNavigate={() => setOpen(false)} />
       </div>
 
       <nav className="flex-1 space-y-0.5 px-3">
@@ -125,7 +141,11 @@ export default function Sidebar() {
         })}
       </nav>
 
-      <div className="border-t border-slate-200 p-3">
+      <div className="border-t border-slate-200 p-3 dark:border-slate-700">
+        <div className="mb-2 flex items-center justify-between px-1.5">
+          <span className="text-xs font-medium text-slate-400">Theme</span>
+          <ThemeToggle />
+        </div>
         <div className="flex items-center gap-2.5 rounded-lg px-1.5 py-2">
           <Avatar name={session.user?.name ?? "?"} size="md" />
           <div className="min-w-0">

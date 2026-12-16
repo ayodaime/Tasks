@@ -29,6 +29,11 @@ export async function GET(req: Request) {
   const assigneeId = searchParams.get("assigneeId");
   const managerId = searchParams.get("managerId");
   const group = searchParams.get("group");
+  const search = searchParams.get("search")?.trim();
+  // Caps the sidebar's quick-search dropdown; the full "All Tasks" list
+  // (no limit param) still gets every match.
+  const limitParam = searchParams.get("limit");
+  const limit = limitParam ? Math.min(parseInt(limitParam, 10) || 0, 50) : undefined;
 
   const where: Record<string, unknown> = { ...taskAccessWhere(session.user) };
   if (status && (TASK_STATUSES as readonly string[]).includes(status)) where.status = status;
@@ -40,11 +45,15 @@ export async function GET(req: Request) {
   if (group && session.user.role === "ADMIN" && (TASK_GROUPS as readonly string[]).includes(group)) {
     where.groups = { some: { group } };
   }
+  if (search) {
+    where.OR = [{ title: { contains: search } }, { description: { contains: search } }];
+  }
 
   const tasks = await prisma.task.findMany({
     where,
     include: taskListInclude,
     orderBy: [{ status: "asc" }, { dueDate: "asc" }, { createdAt: "desc" }],
+    ...(limit ? { take: limit } : {}),
   });
 
   return NextResponse.json(tasks.map(serializeTask));
