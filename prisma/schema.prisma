@@ -98,6 +98,15 @@ model Task {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
+  // When the assignee was last sent a "due soon" / "overdue" reminder for
+  // the task's *current* dueDate — null means not sent yet. Cleared
+  // whenever dueDate or assigneeId changes, so a reminder can fire again
+  // against the new date/person. One-shot per date, not repeated on every
+  // sweep, since the sweep itself runs on a plain interval (see
+  // src/lib/dueDateReminders.ts) with no other de-duplication.
+  dueSoonNotifiedAt DateTime?
+  overdueNotifiedAt DateTime?
+
   createdById String
   createdBy   User   @relation("CreatedBy", fields: [createdById], references: [id])
 

@@ -59,6 +59,13 @@ function NavIcon({ href, className }: { href: string; className?: string }) {
       </svg>
     );
   }
+  if (href === "/trends") {
+    return (
+      <svg {...props}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 20V10M11 20V4M18 20v-7" />
+      </svg>
+    );
+  }
   return (
     <svg {...props}>
       <circle cx="9" cy="8" r="3" />
@@ -79,6 +86,9 @@ export default function Sidebar() {
   if (!session) return null;
 
   const links = [...BASE_LINKS, { href: "/tasks/new", label: "New Task" }];
+  if (["MANAGER", "SUPERVISOR", "ADMIN"].includes(session.user.role)) {
+    links.push({ href: "/trends", label: "Trends" });
+  }
   if (session.user.role === "ADMIN") {
     links.push({ href: "/admin/users", label: "Manage Staff" });
   }

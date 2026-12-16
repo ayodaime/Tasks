@@ -114,6 +114,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       }
     }
     data.assigneeId = newAssigneeId;
+    // A reminder already sent to the old assignee doesn't mean anything to
+    // the new one — let the sweep re-evaluate against the current date.
+    if (newAssigneeId !== existing.assigneeId) {
+      data.dueSoonNotifiedAt = null;
+      data.overdueNotifiedAt = null;
+    }
   }
   if ("managerId" in (body ?? {})) {
     // Naming a manager in charge is a manager/supervisor/admin decision too.
@@ -135,7 +141,16 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     }
     data.managerId = newManagerId;
   }
-  if ("dueDate" in (body ?? {})) data.dueDate = body.dueDate ? new Date(body.dueDate) : null;
+  if ("dueDate" in (body ?? {})) {
+    const newDueDate = body.dueDate ? new Date(body.dueDate) : null;
+    data.dueDate = newDueDate;
+    // A new due date needs its own reminders, not whatever was already
+    // sent (or not) for the old one.
+    if (newDueDate?.getTime() !== existing.dueDate?.getTime()) {
+      data.dueSoonNotifiedAt = null;
+      data.overdueNotifiedAt = null;
+    }
+  }
 
   const task = await prisma.$transaction(async (tx) => {
     if (newGroups !== null) {
