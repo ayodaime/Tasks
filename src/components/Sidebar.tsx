@@ -9,6 +9,7 @@ import Avatar from "@/components/Avatar";
 import SignOutButton from "@/components/SignOutButton";
 import NotificationBell from "@/components/NotificationBell";
 import GlobalSearch from "@/components/GlobalSearch";
+import ThemeToggle from "@/components/ThemeToggle";
 import { registerServiceWorker } from "@/lib/pushClient";
 import {
   DEPARTMENT_LABELS,
@@ -130,7 +131,11 @@ export default function Sidebar() {
         })}
       </nav>
 
-      <div className="border-t border-slate-200 p-3">
+      <div className="border-t border-slate-200 p-3 dark:border-slate-700">
+        <div className="mb-2 flex items-center justify-between px-1.5">
+          <span className="text-xs font-medium text-slate-400">Theme</span>
+          <ThemeToggle />
+        </div>
         <div className="flex items-center gap-2.5 rounded-lg px-1.5 py-2">
           <Avatar name={session.user?.name ?? "?"} size="md" />
           <div className="min-w-0">
