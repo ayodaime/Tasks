@@ -8,6 +8,7 @@ import { useSession } from "next-auth/react";
 import Avatar from "@/components/Avatar";
 import SignOutButton from "@/components/SignOutButton";
 import NotificationBell from "@/components/NotificationBell";
+import GlobalSearch from "@/components/GlobalSearch";
 import { registerServiceWorker } from "@/lib/pushClient";
 import {
   DEPARTMENT_LABELS,
@@ -93,6 +94,10 @@ export default function Sidebar() {
           </div>
         </div>
         <p className="mt-1.5 text-xs font-medium text-slate-400">Task Tracker</p>
+      </div>
+
+      <div className="px-3 pb-3">
+        <GlobalSearch onNavigate={() => setOpen(false)} />
       </div>
 
       <nav className="flex-1 space-y-0.5 px-3">
